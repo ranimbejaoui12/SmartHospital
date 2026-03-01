@@ -56,4 +56,9 @@ class Patient extends Model
     {
         return $this->belongsToMany(User::class, 'doctor_patient', 'patient_id', 'user_id');
     }
+    public function invoices()
+{
+    return $this->hasMany(Invoice::class);
+}
+
 }

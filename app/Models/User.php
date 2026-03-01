@@ -19,14 +19,19 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
-    protected $fillable = [
-        'name',
-        'lastname',
-        'username',
-        'password',
-        'email',
-        'role',
-    ];
+   protected $fillable = [
+    'name',
+    'lastname',
+    'username',
+    'email',
+    'password',
+    'image',
+    'specialty',
+    'phone',
+    'role',
+
+];
+
 
     /**
      * The attributes that should be hidden for serialization.
@@ -60,5 +65,5 @@ public function patients()
 {
     return $this->belongsToMany(Patient::class,'doctor_patient');
 }
-    
+
 }

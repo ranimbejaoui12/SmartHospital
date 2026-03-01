@@ -8,7 +8,7 @@ use App\Models\Patient;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-
+use App\Enums\UserRoles;
 
 class PatientsController extends Controller
 {
@@ -30,7 +30,7 @@ class PatientsController extends Controller
         return view('patients.index', ['patients' => $patients]);
     }
 
-    // find the  patients whose  names or last name match the query provided  
+    // find the  patients whose  names or last name match the query provided
     public function findByQuery(Request $request)
     {
         $result = Patient::select('id', DB::raw("CONCAT(patients.name,' ',patients.lastname) as text"))
@@ -67,7 +67,7 @@ class PatientsController extends Controller
         $validated = $request->validated();
         $patient = Patient::create($validated);
 
-        // If this patient was added by the doctor 
+        // If this patient was added by the doctor
         // we attachPatient to the current doctor
         if (isset($request->doctor_id)) {
             ModelHelpers::attachPatient($request->doctor_id, $patient->id);
@@ -108,10 +108,10 @@ class PatientsController extends Controller
 
         // A list of doctor-patient orientationLtrs
         $orientationLtrs = $patient->orientationLtrs()->where('user_id', $doctor_id)->get();
-        
+
         // A list of doctor-patient prescriptions
         $prescriptions = $patient->prescriptions()->where('user_id', $doctor_id)->get();
-        
+
         // A list of doctor-patient scans
         $scans = $patient->scans()->where('user_id', $doctor_id)->get();
 

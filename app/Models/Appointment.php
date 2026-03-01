@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User; // pour patient et user
-use App\Models\Doctor;
+use App\Models\User;
 
 class Appointment extends Model
 {
@@ -18,28 +17,23 @@ class Appointment extends Model
         'date',
         'start_time',
         'end_time',
-        'user_id', // ajouter cette ligne
+        'status',
+        'user_id',
     ];
 
-    /**
-     * Relation avec le docteur
-     */
+    // Le docteur
     public function doctor()
     {
-        return $this->belongsTo(Doctor::class);
+        return $this->belongsTo(User::class, 'doctor_id');
     }
 
-    /**
-     * Relation avec le patient
-     */
+    // Le patient
     public function patient()
     {
         return $this->belongsTo(User::class, 'patient_id');
     }
 
-    /**
-     * Relation avec l'utilisateur qui crée le rendez-vous
-     */
+    // L'utilisateur qui a créé le rendez-vous
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -101,7 +101,7 @@
             <div class="row">
                 <div class="col-12">
                     <h2 class="page-header">
-                        <i id="logo" class="fas fa-globe"></i> Clinique Tlemcen
+                        <i id="logo" class="fas fa-globe"></i> S-Hospital
                         <small
                             class="float-right">Date:{{ date('Y-m-d', strtotime($prescription['updated_at'])) }}</small>
                     </h2>

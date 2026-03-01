@@ -7,125 +7,126 @@ use App\Http\Requests\UserUpdateFormRequest;
 use App\Models\User;
 use App\Enums\UserRoles;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
-
-
+use Illuminate\Support\Facades\DB;
 
 class UsersController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Display a listing of all users
      */
     public function index()
     {
-        $users = User::all();
+        $users = User::all(); // liste kol users
         return view('users.index', ['users' => $users]);
     }
 
     /**
-     * find the  doctors whose  names or last name match the query provided  
-     **/
+     * Display a listing of patients (role = PATIENT)
+     */
+    public function patientsList()
+    {
+        $patients = User::where('role', UserRoles::PATIENT->value)
+                        ->orderBy('lastname')
+                        ->get();
+        return view('users.patients', ['patients' => $patients]);
+    }
+
+    /**
+     * Display a listing of doctors (role = DOCTOR)
+     */
+    public function doctorsList()
+    {
+        $doctors = User::where('role', UserRoles::DOCTOR->value)
+                       ->orderBy('lastname')
+                       ->get();
+        return view('users.doctors', ['doctors' => $doctors]);
+    }
+
+    /**
+     * Find doctors by query (AJAX)
+     */
     public function findByQuery(Request $request)
     {
         $result = User::select('id', DB::raw("CONCAT(users.name,' ',users.lastname) as text"))
             ->where('role', UserRoles::DOCTOR->value)
             ->where(function($query) {
-                $query ->where('lastname', 'LIKE', '%' . request('queryTerm') . '%')
-                ->orWhere('name', 'LIKE', '%' . request('queryTerm') . '%');
+                $query->where('lastname', 'LIKE', '%' . request('queryTerm') . '%')
+                      ->orWhere('name', 'LIKE', '%' . request('queryTerm') . '%');
             })
             ->get();
-            // select id , concat(name,'_',lastname) from users where role  = 0  and  (name = queryTerm or lastname = queryTerm )
 
         return response()->json($result);
     }
 
     /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
+     * Show form for creating new user
      */
     public function create()
     {
-        //
+        return view('users.create'); // form creation user
     }
 
     /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * Store new user
      */
     public function store(UserFormRequest $request)
     {
         $validated = $request->validated();
 
-        // hash password
+        // ⚡ Hash password
         $validated['password'] = Hash::make($validated['password']);
 
-        // store the VALIDATED user info to the database
+        // ⚡ Force role if not present
+        if(!isset($validated['role'])) {
+            $validated['role'] = UserRoles::PATIENT->value; // default = patient
+        }
+
+        // ⚡ Create user
         $user = User::create($validated);
+
         return redirect()
             ->route('users.index')
-            ->with('success', 'User is created! username: ' . $user->username);
+            ->with('success', 'User created! username: ' . $user->username);
     }
 
     /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Show form for editing user
      */
     public function edit(User $user)
     {
-
-        // TODO check if $this  the update authorization 
         return view('users.edit', ['user' => $user]);
     }
 
     /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Update user
      */
     public function update(UserUpdateFormRequest $request, User $user)
     {
-        // TODO check if $this  the update authorization 
-
         $validated = $request->validated();
+
+        // ⚡ Hash password if present
+        if(isset($validated['password']) && $validated['password']) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']); // don't update password if empty
+        }
+
         $user->update($validated);
+
         return redirect()
             ->route('users.index')
-            ->with('success', 'User is updated! username: ' . $user->username);
+            ->with('success', 'User updated! username: ' . $user->username);
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
+     * Delete user
      */
     public function destroy(User $user)
     {
-        // TODO check if $this has the delete authorization 
-
         $user->delete();
         return redirect()
             ->route('users.index')
-            ->with('success', 'User has been deleted!');
+            ->with('success', 'User deleted!');
     }
 }
