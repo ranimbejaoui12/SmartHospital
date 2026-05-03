@@ -36,29 +36,30 @@ class ScansController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(ScanFormRequest $request)
-    {
-        // current doctor ID
-        $doctor_id = Auth::user()->id;
+public function store(ScanFormRequest $request)
+{
+    $doctor_id = Auth::id();
 
-        $patient = Patient::find($request->patient_id);
-        $validated = $request->validated();
+    $patient = Patient::find($request->patient_id);
 
-        $patient->scans()->create(
-            array_merge(
-                $validated,
-                [
-                    'scan_path' => $this->storeScan($request),
-                    'user_id' => $doctor_id
-                ]
-            )
-        );
-        return back()
-            ->with(
-                'success',
-                'a new Scan is created'
-            );
+    if (!$patient) {
+        return back()->with('error', 'Patient not found');
     }
+
+    $validated = $request->validated();
+
+    $patient->scans()->create(
+        array_merge(
+            $validated,
+            [
+                'scan_path' => $this->storeScan($request),
+                'user_id' => $doctor_id
+            ]
+        )
+    );
+
+    return back()->with('success', 'A new Scan is created');
+}
 
     /**
      * Display the specified resource.

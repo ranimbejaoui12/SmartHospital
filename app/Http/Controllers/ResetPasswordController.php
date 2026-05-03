@@ -3,37 +3,68 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class ResetPasswordController extends Controller
 {
-    public function create($token)
+    // ======================
+    // SHOW RESET FORM
+    // ======================
+    public function create(Request $request)
     {
-        return view('auth.reset-password', ['token' => $token]);
+        return view('auth.reset-password', [
+            'email' => $request->email,
+            'code'  => $request->code
+        ]);
     }
 
+    // ======================
+    // RESET PASSWORD
+    // ======================
     public function store(Request $request)
     {
         $request->validate([
-            'token' => 'required',
-            'email' => 'required|email',
+            'email'    => 'required|email',
+            'code'     => 'required',
             'password' => 'required|min:6|confirmed',
         ]);
 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                    'remember_token' => Str::random(60),
-                ])->save();
-            }
-        );
+        // Find user
+        $user = User::where('email', $request->email)->first();
 
-        return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', 'Password updated successfully!')
-            : back()->withErrors(['email' => 'Something went wrong']);
+        if (!$user) {
+            return back()->withErrors(['email' => 'User not found']);
+        }
+
+        // 🔥 Admin-only rule (SmartHospital logic)
+        if ($user->role !== \App\Enums\UserRoles::ADMIN->value) {
+            return back()->withErrors(['email' => 'Unauthorized']);
+        }
+
+        // Check OTP
+        $record = DB::table('password_resets')
+            ->where('email', $request->email)
+            ->where('code', $request->code)
+            ->first();
+
+        if (!$record) {
+            return back()->withErrors(['code' => 'Invalid code']);
+        }
+
+        // Update password
+        $user->update([
+            'password' => Hash::make($request->password)
+        ]);
+
+        // Delete OTP after use
+        DB::table('password_resets')
+            ->where('email', $request->email)
+            ->delete();
+
+        return redirect()
+            ->route('login')
+            ->with('status', 'Password updated successfully!');
     }
 }

@@ -2,168 +2,137 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\ModelHelpers;
 use App\Http\Requests\PatientFormRequest;
-use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use App\Enums\UserRoles;
+use Illuminate\Support\Facades\DB;
 
 class PatientsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    // ======================
+    // LIST PATIENTS
+    // ======================
     public function index()
     {
-        $patients = Auth::user()
-            ->patients(
-            )
-            ->orderBy(
-                'lastname'
-            )
-            ->get(
-            );
-        return view('patients.index', ['patients' => $patients]);
+        $patients = User::where('role', UserRoles::PATIENT->value)
+            ->orderBy('name')
+            ->get();
+
+        return view('patients.index', compact('patients'));
     }
 
-    // find the  patients whose  names or last name match the query provided
+    // ======================
+    // SEARCH PATIENTS
+    // ======================
     public function findByQuery(Request $request)
     {
-        $result = Patient::select('id', DB::raw("CONCAT(patients.name,' ',patients.lastname) as text"))
-            ->where(
-                'lastname',
-                'LIKE', '%' . request('queryTerm') . '%'
+        $queryTerm = $request->query('queryTerm');
+
+        $result = User::select(
+                'id',
+                DB::raw("CONCAT(name,' ',COALESCE(lastname,'')) as text")
             )
-            ->orWhere(
-                'name',
-                'LIKE', '%' . request('queryTerm') . '%'
-            )
-            ->get(
-            );
+            ->where('role', UserRoles::PATIENT->value)
+            ->where(function ($q) use ($queryTerm) {
+                $q->where('name', 'LIKE', "%$queryTerm%")
+                  ->orWhere('lastname', 'LIKE', "%$queryTerm%");
+            })
+            ->get();
+
         return response()->json($result);
     }
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
+    // ======================
+    // CREATE FORM
+    // ======================
     public function create()
     {
-        //
+        return view('patients.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    // ======================
+    // STORE PATIENT
+    // ======================
     public function store(PatientFormRequest $request)
     {
         $validated = $request->validated();
-        $patient = Patient::create($validated);
 
-        // If this patient was added by the doctor
-        // we attachPatient to the current doctor
-        if (isset($request->doctor_id)) {
-            ModelHelpers::attachPatient($request->doctor_id, $patient->id);
-
-            return redirect()
-                ->route(
-                    'patients.show',
-                    ['patient' => $patient]
-                )
-                ->with(
-                    'success', 'patients: ' . $patient->name . ' is created '
-                );
-        }
+        $patient = User::create([
+            'name'     => $validated['name'],
+            'lastname' => $validated['lastname'] ?? null,
+            'email'    => $validated['email'],
+            'phone'    => $validated['phone'] ?? null,
+            'password' => Hash::make('default123'),
+            'role'     => UserRoles::PATIENT->value,
+        ]);
 
         return redirect()
-            ->route(
-                'patients.index'
-            )
-            ->with(
-                'success', 'patients: ' . $patient->name . ' is created '
-            );
+            ->route('patients.index')
+            ->with('success', 'Patient ' . $patient->name . ' is created!');
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Patient $patient)
+    // ======================
+    // SHOW PATIENT
+    // ======================
+    public function show(User $patient)
     {
+        $doctor_id = Auth::id();
 
-        // current doctor ID
-        $doctor_id = Auth::user()->id;
+        $appointments = $patient->appointments()
+            ->where('user_id', $doctor_id)
+            ->get();
 
-        // A list of doctor-patient appointments
-        $appointments = $patient->appointments()->where('user_id', $doctor_id)->get();
+        $orientationLtrs = $patient->orientationLtrs()
+            ->where('user_id', $doctor_id)
+            ->get();
 
-        // A list of doctor-patient orientationLtrs
-        $orientationLtrs = $patient->orientationLtrs()->where('user_id', $doctor_id)->get();
+        $prescriptions = $patient->prescriptions()
+            ->where('user_id', $doctor_id)
+            ->get();
 
-        // A list of doctor-patient prescriptions
-        $prescriptions = $patient->prescriptions()->where('user_id', $doctor_id)->get();
+        $scans = $patient->scans()
+            ->where('user_id', $doctor_id)
+            ->get();
 
-        // A list of doctor-patient scans
-        $scans = $patient->scans()->where('user_id', $doctor_id)->get();
-
-        return view(
-            'patients.show',
-            [
-                'patient' => $patient,
-                'appointments' => $appointments,
-                'prescriptions'=>$prescriptions,
-                'scans'=>$scans,
-                'orientationLtrs'=>$orientationLtrs,
-            ]
-        );
+        return view('patients.show', compact(
+            'patient',
+            'appointments',
+            'prescriptions',
+            'scans',
+            'orientationLtrs'
+        ));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Patient $patient)
+    // ======================
+    // EDIT
+    // ======================
+    public function edit(User $patient)
     {
-        return view('patients.edit', ['patient' => $patient]);
+        return view('patients.edit', compact('patient'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Patient $patient, PatientFormRequest $request)
+    // ======================
+    // UPDATE
+    // ======================
+    public function update(PatientFormRequest $request, User $patient)
     {
-        $validated = $request->validated();
-        $patient->update($validated);
+        $patient->update($request->validated());
 
-        return back()
-        ->with(
-                'success', 'patients: ' . $patient->name . ' is updated! '
-            );
+        return back()->with('success', 'Patient ' . $patient->name . ' is updated!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
+    // ======================
+    // DELETE
+    // ======================
+    public function destroy(User $patient)
     {
-        //
+        $patient->delete();
+
+        return redirect()
+            ->route('patients.index')
+            ->with('success', 'Patient deleted successfully!');
     }
 }

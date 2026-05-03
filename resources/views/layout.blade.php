@@ -115,7 +115,7 @@
         <i class="nav-icon fas fa-file-invoice-dollar"></i>
         <p>Invoices</p>
     </a>
-</li> -->
+</li> -->        
 
 
 

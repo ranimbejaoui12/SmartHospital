@@ -55,13 +55,17 @@
             <!-- Start Time -->
             <div class="form-group mb-3">
                 <label for="start_time">Start Time</label>
+
                 <input type="time" name="start_time" id="start_time" class="form-control" value="{{ $appointment->start_time }}" required>
+
+                <input type="time" step="60" name="start_time" id="start_time" class="form-control" value="{{ $appointment->start_time }}" required>
             </div>
 
             <!-- End Time -->
             <div class="form-group mb-3">
                 <label for="end_time">End Time</label>
                 <input type="time" name="end_time" id="end_time" class="form-control" value="{{ $appointment->end_time }}" required>
+                <input type="time" step="60" name="end_time" id="end_time" class="form-control" value="{{ $appointment->end_time }}" required>
             </div>
 
             <!-- Motivation -->

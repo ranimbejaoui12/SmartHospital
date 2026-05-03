@@ -10,9 +10,39 @@ class Doctor extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name',
+        'user_id',
         'specialty',
         'phone',
-        'email',
     ];
+
+    // ================= RELATION TO USER =================
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // ================= APPOINTMENTS =================
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class, 'doctor_id', 'id');
+    }
+
+    // ================= LEAVE REQUESTS =================
+    public function leaveRequests()
+    {
+        return $this->hasMany(LeaveRequest::class, 'doctor_id', 'id');
+    }
+
+    // ================= ATTESTATIONS =================
+    public function attestations()
+    {
+        return $this->hasMany(Attestation::class, 'doctor_id', 'id');
+    }
+
+    // ================= IMPORTANT: NOTIFICATIONS CHANNEL =================
+    public function routeNotificationForBroadcast()
+    {
+        // ⚠️ لازم يكون نفس channel في Laravel Echo / Pusher
+        return 'doctor.' . $this->user_id;
+    }
 }

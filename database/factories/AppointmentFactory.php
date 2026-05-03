@@ -3,26 +3,31 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\User;
+use App\Models\Patient;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Appointment>
  */
 class AppointmentFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
-    public function definition()
+    public function definition(): array
     {
         return [
-            'date' => fake()->date('Y_m_d'),
+            'date' => fake()->date('Y-m-d'),
             'motivation' => fake()->paragraph(),
-            'patient_id' => fake()->numberBetween(1, 5),
-            'user_id' => fake()->numberBetween(1, 2),
-            'start_time'=>fake()->time(),
-            'end_time'=>fake()->time(),
+
+            // الأفضل ما نعتمدوش على numbers ثابتة
+            'patient_id' => Patient::inRandomOrder()->first()->id ?? 1,
+
+            // user (secretary/admin)
+            'user_id' => User::inRandomOrder()->first()->id ?? 1,
+
+            // 🔥 IMPORTANT FIX
+            'doctor_id' => User::where('role', 0)->inRandomOrder()->first()->id ?? 1,
+
+            'start_time' => fake()->time(),
+            'end_time' => fake()->time(),
         ];
     }
 }

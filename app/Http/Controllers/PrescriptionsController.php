@@ -38,21 +38,23 @@ class PrescriptionsController extends Controller
     public function store(Request $request)
     {
         // current doctor ID
-        $doctor_id = Auth::user()->id;
+        $doctor_id = Auth::id();
 
+        // نلقى المريض
         $patient = Patient::find($request->patient_id);
 
-        $patient->prescriptions()->create(
-            [
-                'content' => $request->content,
-                'user_id' => $doctor_id
-            ]
-        );
-        return back()
-            ->with(
-                'success',
-                'a new Prescriptions is created'
-            );
+        // إذا المريض مش موجود، نرجع مع رسالة خطأ
+        if (!$patient) {
+            return back()->with('error', 'Patient not found');
+        }
+
+        // نضيف الروشتة
+        $patient->prescriptions()->create([
+            'content' => $request->content,
+            'user_id' => $doctor_id
+        ]);
+
+        return back()->with('success', 'A new prescription is created');
     }
 
     /**

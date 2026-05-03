@@ -36,6 +36,23 @@
             <div class="card p-3 text-center shadow-sm" style="background-color: #6366f1; color: #fff;">
                 <h6>Total Appointment</h6>
                 <h4>{{ $appointmentsTotal }}</h4>
+            <div class="card p-3 text-center shadow-sm" style="background-color: #6366f1; color: #fff;">
+                <h6>Total Appointments</h6>
+                <h4>{{ $appointmentsTotal }}</h4>
+            </div>
+        </div>
+
+        <!-- NOUVELLES CARTES -->
+        <div class="col-md-3">
+            <div class="card p-3 text-center shadow-sm" style="background-color: #f59e0b; color: #fff;">
+                <h6>Leave Requests</h6>
+                <h4>{{ $leaveRequests }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3 mt-3">
+            <div class="card p-3 text-center shadow-sm" style="background-color: #ec4899; color: #fff;">
+                <h6>Attestations</h6>
+                <h4>{{ $attestations }}</h4>
             </div>
         </div>
     </div>
@@ -74,7 +91,6 @@
             </div>
         </div>
     </div>
-
     <!-- CHARTS -->
     <div class="row">
         <div class="col-md-8">
@@ -104,12 +120,12 @@
 
 </div>
 
+</div>
 @endsection
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     // LINE CHART
     new Chart(document.getElementById('lineChart'), {
         type: 'line',
@@ -143,6 +159,7 @@ document.addEventListener("DOMContentLoaded", function () {
         },
         options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
     });
+
 
 });
 </script>

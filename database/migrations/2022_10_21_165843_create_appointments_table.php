@@ -10,15 +10,35 @@ return new class extends Migration
     {
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
+
             $table->string('motivation');
             $table->date('date');
+
             $table->time('start_time');
             $table->time('end_time');
 
-            // Tous les IDs pointent vers users
-            $table->foreignId('doctor_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('patient_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            // ======================
+            // DOCTOR (USER ROLE)
+            // ======================
+            $table->foreignId('doctor_id')
+                ->constrained('users')
+                ->onDelete('cascade');
+
+            // ======================
+            // PATIENT (USER ROLE)
+            // ======================
+            $table->foreignId('patient_id')
+                ->constrained('users')
+                ->onDelete('cascade');
+
+            // ======================
+            // CREATED BY (admin/secretary)
+            // ======================
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->onDelete('cascade');
+
+            $table->string('status')->default('pending');
 
             $table->timestamps();
         });

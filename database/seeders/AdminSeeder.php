@@ -8,22 +8,19 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        DB::table('users')->insert([
-            'name' => 'Ranim',
-            'lastname' => 'Bejaoui',
-            'username' => 'Ranimbejaoui',
-            'email' => 'ranimbejaoui50@gmail.com',
-            'role' => 2,
-            'password' => Hash::make('123456'),
-            'created_at' => now(),
-            'updated_at' => now()
-        ]);
+        DB::table('users')->updateOrInsert(
+            ['email' => 'ranimbejaoui50@gmail.com'], // يمنع duplication
+            [
+                'name' => 'Ranim',
+                'lastname' => 'Bejaoui',
+                'username' => 'Ranimbejaoui',
+                'role' => 2, // admin
+                'password' => Hash::make('123456'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
     }
 }

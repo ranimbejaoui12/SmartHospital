@@ -12,22 +12,25 @@ return new class extends Migration {
      */
     public function up()
     {
-        Schema::create(
-            'patients', function (Blueprint $table) {
-                $table->id();
-                $table->timestamps();
-                $table->string('name');
-                $table->string('lastname');
-                $table->integer('noSSocial');
-                $table->date('dob');
-                $table->string('phone');
-                $table->string('email');
-                $table->string('diseases')->nullable();
-                $table->string('allergies')->nullable();
-                $table->string('antecedents')->nullable();
-                $table->string('comments')->nullable();
-            }
-        );
+        Schema::create('patients', function (Blueprint $table) {
+        $table->id();
+
+        // الربط مع users
+        $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+
+        $table->string('name');
+        $table->string('lastname');
+        $table->integer('noSSocial');
+        $table->date('dob');
+        $table->string('phone');
+        $table->string('email');
+        $table->string('diseases')->nullable();
+        $table->string('allergies')->nullable();
+        $table->string('antecedents')->nullable();
+        $table->string('comments')->nullable();
+
+        $table->timestamps();
+    });
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\User;
+use App\Enums\UserRoles;
 
 class Appointment extends Model
 {
@@ -21,19 +22,25 @@ class Appointment extends Model
         'user_id',
     ];
 
-    // Le docteur
+    // ======================
+    // DOCTOR RELATION
+    // ======================
     public function doctor()
     {
         return $this->belongsTo(User::class, 'doctor_id');
     }
 
-    // Le patient
+    // ======================
+    // PATIENT RELATION
+    // ======================
     public function patient()
     {
         return $this->belongsTo(User::class, 'patient_id');
     }
 
-    // L'utilisateur qui a créé le rendez-vous
+    // ======================
+    // CREATED BY USER
+    // ======================
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -164,7 +164,8 @@ html, body {
                 @csrf
 
                 <input type="hidden" name="token" value="{{ $token }}">
-
+                <input type="hidden" name="code" value="{{ request('code') }}">
+                <input type="hidden" name="email" value="{{ request('email') }}">
                 <input type="email" name="email"
                        class="form-control mb-3"
                        placeholder="Email" required>
@@ -186,4 +187,5 @@ html, body {
     </div>
 </div>
 
+@endsection
 @endsection

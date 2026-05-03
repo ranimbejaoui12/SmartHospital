@@ -4,61 +4,74 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Notifications\Notifiable;
-
-
 
 class Patient extends Model
 {
-    use HasFactory, HasApiTokens, Notifiable;
+    use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+    // ======================
+    // MASS ASSIGNABLE
+    // ======================
     protected $fillable = [
-        'name',
-        'lastname',
+        'user_id',
         'noSSocial',
         'dob',
         'phone',
-        'email',
         'diseases',
         'allergies',
         'background',
     ];
 
+    // ======================
+    // USER RELATION
+    // ======================
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // ======================
+    // APPOINTMENTS
+    // ======================
+    public function appointments()
+    {
+        return $this->hasMany(Appointment::class, 'patient_id');
+    }
+
+    // ======================
+    // SCANS
+    // ======================
     public function scans()
     {
         return $this->hasMany(Scan::class);
     }
 
+    // ======================
+    // ORIENTATION LETTERS
+    // ======================
     public function orientationLtrs()
     {
         return $this->hasMany(OrientationLetter::class);
     }
 
-    public function appointments()
-    {
-    return $this->hasMany(Appointment::class);
-    }
+    // ======================
+    // PRESCRIPTIONS
+    // ======================
     public function prescriptions()
     {
         return $this->hasMany(Prescription::class);
     }
-    
-    /**
-     * The doctors that belong to the Patient
-     */
+
+    // ======================
+    // DOCTORS (MANY TO MANY)
+    // ======================
     public function doctors()
     {
-        return $this->belongsToMany(User::class, 'doctor_patient', 'patient_id', 'user_id');
+        return $this->belongsToMany(
+            User::class,
+            'doctor_patient',
+            'patient_id',
+            'user_id'
+        );
     }
-    public function invoices()
-{
-    return $this->hasMany(Invoice::class);
-}
-
 }
